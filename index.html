@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-Game TV Party Bundle | JoyfulLaneCo</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .hub-hero {
+      text-align: center;
+      padding: 18px 14px 12px;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .hub-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #D97706, #F59E0B);
+      color: #1C1917;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hub-title {
+      font-size: clamp(1.6rem, 3.6vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #FFFBF5 0%, #FDE68A 55%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .hub-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 720px;
+      margin: 0 auto 12px;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 4px 18px 26px;
+    }
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, #2E2825 0%, #1C1917 100%);
+      border: 2.5px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      text-decoration: none;
+      color: var(--ivory);
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: #FBBF24;
+      box-shadow: 0 18px 36px rgba(245, 158, 11, 0.25);
+    }
+    .card-accent {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+    }
+    .acc-gold { background: linear-gradient(90deg, #D97706, #FBBF24); }
+    .acc-crimson { background: linear-gradient(90deg, #991B1B, #DC2626); }
+    .acc-emerald { background: linear-gradient(90deg, #065F46, #10B981); }
+    .acc-plum { background: linear-gradient(90deg, #581C87, #9333EA); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .card-num {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .card-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .card-name {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--ivory);
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .meta-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+    .play-pill {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+      color: #1C1917;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 7px 14px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .quick-strip {
+      max-width: 1220px;
+      margin: 0 auto 14px;
+      padding: 0 18px;
+    }
+    .quick-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(41, 37, 36, 0.9);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    @media (max-width: 960px) {
+      .hub-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .hub-grid { grid-template-columns: 1fr; padding: 4px 12px 24px; gap: 12px; }
+      .hub-hero { padding: 12px 10px 8px; }
+      .game-card { padding: 16px 14px; }
+      .quick-inner { font-size: 0.8rem; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="game-title">🎬 6-GAME TV PARTY BUNDLE</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="PartyUI.openModal('howToModal')">❓ How to Play</button>
+      <button class="btn-icon" onclick="PartyUI.toggleFullscreen()">⛶ TV Fullscreen</button>
+    </div>
+  </header>
+
+  <section class="hub-hero">
+    <div class="hub-badge">Year-Round Game Night Hub • JoyfulLaneCo</div>
+    <h1 class="hub-title">EVERGREEN 6-GAME TV SHOW SUITE</h1>
+    <p class="hub-sub">Cast to your TV, share on a laptop, or host right from your phone. Zero apps to install — pick any game below and start playing in 5 seconds!</p>
+  </section>
+
+  <div class="quick-strip">
+    <div class="quick-inner">
+      <span>📺 1. Connect to TV (HDMI / AirPlay / Cast)</span>
+      <span>👥 2. Split into 2–4 Teams</span>
+      <span>🎉 3. Tap Any Game &amp; Play Instantly!</span>
+    </div>
+  </div>
+
+  <main class="hub-grid">
+    <a class="game-card" href="feud.html">
+      <div class="card-accent acc-crimson"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 01</span><span class="card-icon">📣</span></div>
+        <div class="card-name">Friendly Survey Feud</div>
+        <div class="card-desc">Guess the top everyday survey answers! Features 3 red X strikes, reveal animations, sound effects &amp; host key.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">25 Survey Rounds</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="trivia.html">
+      <div class="card-accent acc-gold"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 02</span><span class="card-icon">🏆</span></div>
+        <div class="card-name">Big Board Trivia</div>
+        <div class="card-desc">Classic 5-category game-show board from $100 to $500 plus a $1,000 Final Bonus showdown for 2–4 teams.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">25 Qs + Final Bonus</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="wheel.html">
+      <div class="card-accent acc-emerald"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 03</span><span class="card-icon">🎡</span></div>
+        <div class="card-name">Spin the Party Wheel</div>
+        <div class="card-desc">Smooth animated 12-wedge prize wheel with bonus points, steals, wildcards, custom editor &amp; party challenges.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">12 Wedges • 25 Challenges</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="five-second.html">
+      <div class="card-accent acc-plum"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 04</span><span class="card-icon">⏱️</span></div>
+        <div class="card-name">5-Second Rapid Fire</div>
+        <div class="card-desc">Fast-paced "Name 3 Things" chaos! Giant 5-second visual countdown timer, buzzer SFX &amp; instant score buttons.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">60 Rapid-Fire Cards</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="tune.html">
+      <div class="card-accent acc-crimson"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 05</span><span class="card-icon">🎵</span></div>
+        <div class="card-name">Name That Tune Challenge</div>
+        <div class="card-desc">Guess iconic hits across 80s, 90s, 2000s, Pop, Rock &amp; Classic Hits with 15-sec timer and host playlist cues.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">40 Music Clues</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="price.html">
+      <div class="card-accent acc-gold"></div>
+      <div>
+        <div class="card-top"><span class="card-num">Game 06</span><span class="card-icon">🏷️</span></div>
+        <div class="card-name">Guess the Price</div>
+        <div class="card-desc">Bid on everyday favorites &amp; luxury treats! Automatic "closest without going over" winner calculation.</div>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag">30 Illustrated Items</span>
+        <span class="play-pill">Play ▶</span>
+      </div>
+    </a>
+  </main>
+
+  <div class="modal-backdrop" id="howToModal" onclick="if(event.target===this)PartyUI.closeModal('howToModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🎬 How to Play in 3 Simple Steps</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('howToModal')">✕ Close</button>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div><strong>Show on Any Screen:</strong> Plug your laptop into your TV with HDMI, use AirPlay/Chromecast, or host straight from a tablet or phone. Click <em>TV Fullscreen</em> for a crisp big-screen view.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div><strong>Pick Your Teams:</strong> Every game has a built-in editable scoreboard at the top for 2 to 4 teams (tap any team name to rename it!).</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div><strong>Play &amp; Laugh:</strong> Tap any of the 6 games on the hub. Every game includes sound effects, timers/reveals, and matching printable Host Answer Keys in your download folder.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+</body>
+</html>

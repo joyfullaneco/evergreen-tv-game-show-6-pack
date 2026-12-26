@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name That Tune Challenge | 6-Game TV Party Bundle</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+      background: var(--bg-panel);
+      color: var(--ivory);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--gold);
+      color: #1C1917;
+      border-color: #FEF08A;
+    }
+    .tune-card {
+      background: linear-gradient(160deg, #332320 0%, #1C1917 100%);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-lg);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .tune-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .decade-badge {
+      background: linear-gradient(90deg, #B91C1C, #DC2626);
+      color: #FFFBF5;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .timer-pill {
+      background: #1C1917;
+      border: 2px solid var(--gold);
+      color: #FDE68A;
+      font-weight: 900;
+      font-size: 1.25rem;
+      padding: 5px 16px;
+      border-radius: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .clue-text {
+      font-size: clamp(1.25rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--ivory);
+      line-height: 1.35;
+      text-align: center;
+      margin: 14px 0 18px;
+    }
+    .cue-note {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: #FDE68A;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .answer-box {
+      display: none;
+      background: linear-gradient(90deg, #065F46, #047857);
+      border: 2.5px solid #FBBF24;
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .answer-box.show { display: block; }
+    .ans-song { font-size: clamp(1.35rem, 2.6vw, 2rem); font-weight: 900; color: #FFFBF5; }
+    .ans-artist { font-size: 1.05rem; font-weight: 700; color: #FDE68A; margin-top: 4px; }
+    .tune-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    @media (max-width: 640px) {
+      .tune-card { padding: 16px 14px; }
+      .clue-text { margin: 10px 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-home" href="index.html">⬅ Hub</a>
+      <span class="game-title">🎵 Name That Tune</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" id="muteBtn">🔊 Sound</button>
+      <button class="btn-icon" onclick="PartyUI.openModal('howToModal')">❓</button>
+      <button class="btn-icon" onclick="PartyUI.toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+
+  <div class="scoreboard-bar" id="scoreBar"></div>
+
+  <main class="main-stage">
+    <div class="filter-row" id="filterRow"></div>
+
+    <div class="tune-card">
+      <div class="tune-top">
+        <span class="decade-badge" id="catBadge">80s • Clue 1 of 40</span>
+        <span class="timer-pill" id="timerPill">⏱ 15s</span>
+      </div>
+
+      <div class="clue-text" id="clueText">Loading clue...</div>
+      <div class="cue-note" id="cueNote">🎧 Optional Host Playlist Cue: ...</div>
+
+      <div class="answer-box" id="answerBox">
+        <div class="ans-song" id="ansSong"></div>
+        <div class="ans-artist" id="ansArtist"></div>
+      </div>
+
+      <div class="tune-controls">
+        <button class="btn btn-gold" id="timerBtn" onclick="start15()">▶ 15s Timer</button>
+        <button class="btn btn-emerald" id="revealBtn" onclick="revealTune()">👁 Reveal Song &amp; Artist</button>
+        <button class="btn btn-dark" onclick="prevTune()">◀ Prev</button>
+        <button class="btn btn-plum" id="nextTuneBtn" onclick="nextTune()">Next Clue ▶</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="howToModal" onclick="if(event.target===this)PartyUI.closeModal('howToModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🎵 How to Play Name That Tune Challenge</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('howToModal')">✕ Close</button>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div><strong>Read or Play the Cue:</strong> Read the music clue aloud (or optionally play 10 seconds of the song on your favorite music app using the Host Cue!).</div></div>
+        <div class="step-item"><div class="step-num">2</div><div><strong>Beat the 15-Second Clock:</strong> Tap <em>15s Timer</em> and let teams shout out the Song Title (+10 pts) and Artist (+5 bonus pts)!</div></div>
+        <div class="step-item"><div class="step-num">3</div><div><strong>Filter by Era:</strong> Play all 40 clues or filter by 80s, 90s, 2000s, Pop, Rock, or Classic Hits!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const allCards = window.GAME_DATA.TUNE_CARDS;
+    const cats = ['All', '80s', '90s', '2000s', 'Pop', 'Rock', 'Classic Hits'];
+    let activeCat = 'All';
+    let filtered = [...allCards];
+    let idx = 0;
+    let timerId = null;
+    let secs = 15;
+    const teams = [
+      { name: 'Team 1', score: 0, cls: 't1' },
+      { name: 'Team 2', score: 0, cls: 't2' },
+      { name: 'Team 3', score: 0, cls: 't3' }
+    ];
+
+    PartyUI.bindMuteButton('muteBtn');
+
+    function renderScores() {
+      const bar = document.getElementById('scoreBar');
+      bar.innerHTML = '';
+      teams.forEach((t, i) => {
+        const pill = document.createElement('div');
+        pill.className = 'team-pill ' + t.cls;
+        pill.innerHTML =
+          '<input class="team-name-input" value="' + t.name + '" oninput="teams[' + i + '].name=this.value" />' +
+          '<span class="team-score">' + t.score + '</span>' +
+          '<button class="score-mini-btn" onclick="teams[' + i + '].score=Math.max(0,teams[' + i + '].score-5);renderScores()">-</button>' +
+          '<button class="score-mini-btn" onclick="teams[' + i + '].score+=10;PartySFX.ding();renderScores()">+</button>';
+        bar.appendChild(pill);
+      });
+    }
+
+    function renderFilters() {
+      const row = document.getElementById('filterRow');
+      row.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'filter-btn' + (c === activeCat ? ' active' : '');
+        b.textContent = c;
+        b.onclick = () => {
+          activeCat = c;
+          filtered = c === 'All' ? [...allCards] : allCards.filter(x => x.cat === c);
+          idx = 0;
+          renderFilters();
+          renderTune();
+        };
+        row.appendChild(b);
+      });
+    }
+
+    function renderTune() {
+      clearInterval(timerId);
+      secs = 15;
+      document.getElementById('timerPill').textContent = '⏱ 15s';
+      const item = filtered[idx];
+      document.getElementById('catBadge').textContent = item.cat + ' • Clue ' + (idx + 1) + ' of ' + filtered.length;
+      document.getElementById('clueText').textContent = item.clue;
+      document.getElementById('cueNote').textContent = '🎧 Optional Host Playlist Cue: ' + item.cue;
+      document.getElementById('ansSong').textContent = '🎶 "' + item.song + '"';
+      document.getElementById('ansArtist').textContent = 'Artist: ' + item.artist;
+      document.getElementById('answerBox').classList.remove('show');
+    }
+
+    function start15() {
+      clearInterval(timerId);
+      secs = 15;
+      document.getElementById('timerPill').textContent = '⏱ ' + secs + 's';
+      PartySFX.tick();
+      timerId = setInterval(() => {
+        secs--;
+        document.getElementById('timerPill').textContent = '⏱ ' + secs + 's';
+        if (secs > 0 && secs <= 5) PartySFX.tick();
+        if (secs <= 0) {
+          clearInterval(timerId);
+          PartySFX.buzz();
+        }
+      }, 1000);
+    }
+
+    function revealTune() {
+      clearInterval(timerId);
+      document.getElementById('answerBox').classList.add('show');
+      PartySFX.fanfare();
+    }
+
+    function nextTune() { idx = (idx + 1) % filtered.length; PartySFX.click(); renderTune(); }
+    function prevTune() { idx = (idx - 1 + filtered.length) % filtered.length; PartySFX.click(); renderTune(); }
+
+    renderScores();
+    renderFilters();
+    renderTune();
+  </script>
+</body>
+</html>

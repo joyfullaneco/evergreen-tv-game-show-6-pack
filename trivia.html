@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Board Trivia | 6-Game TV Party Bundle</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cat-head {
+      background: linear-gradient(180deg, #B91C1C 0%, #7F1D1D 100%);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(0.75rem, 1.4vw, 1.05rem);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #FFFBF5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+    }
+    .tile-btn {
+      background: linear-gradient(180deg, #332B27 0%, #1F1B19 100%);
+      border: 2px solid var(--gold-deep);
+      border-radius: 12px;
+      padding: 16px 6px;
+      font-size: clamp(1.1rem, 2.2vw, 1.85rem);
+      font-weight: 900;
+      color: #FBBF24;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .tile-btn:hover:not(.used) {
+      transform: translateY(-2px);
+      border-color: #FEF08A;
+      background: linear-gradient(180deg, #4B3621 0%, #2C2016 100%);
+    }
+    .tile-btn.used {
+      opacity: 0.25;
+      cursor: default;
+      border-color: #44403C;
+      color: #78716C;
+    }
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .q-cat-tag {
+      display: inline-block;
+      background: var(--crimson);
+      color: #FFFBF5;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .q-prompt {
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      font-weight: 800;
+      color: var(--ivory);
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+    .q-answer {
+      display: none;
+      background: linear-gradient(90deg, #065F46, #047857);
+      border: 2px solid #FBBF24;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #FFFBF5;
+      margin-bottom: 16px;
+    }
+    .q-answer.show { display: block; }
+    .award-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 640px) {
+      .board-grid { gap: 5px; }
+      .cat-head { padding: 6px 3px; font-size: 0.65rem; min-height: 44px; border-radius: 8px; }
+      .tile-btn { padding: 12px 2px; font-size: 0.95rem; border-radius: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-home" href="index.html">⬅ Hub</a>
+      <span class="game-title">🏆 Big Board Trivia</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" id="muteBtn">🔊 Sound</button>
+      <button class="btn-icon" onclick="PartyUI.openModal('howToModal')">❓</button>
+      <button class="btn-icon" onclick="PartyUI.toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+
+  <div class="scoreboard-bar" id="scoreBar"></div>
+
+  <main class="main-stage">
+    <div class="board-grid" id="boardGrid"></div>
+    <div class="bottom-bar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-gold" id="finalBonusBtn" onclick="openFinalBonus()">⭐ Final Bonus ($1,000)</button>
+        <button class="btn btn-dark" onclick="resetBoard()">↻ Reset Board</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-icon" onclick="changeTeamCount(-1)">- Team</button>
+        <button class="btn-icon" onclick="changeTeamCount(1)">+ Team</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="qModal" onclick="if(event.target===this)PartyUI.closeModal('qModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="qModalTitle">Trivia Question</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('qModal')">✕ Close</button>
+      </div>
+      <div class="q-cat-tag" id="qCatTag">Category</div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <div class="q-answer" id="qAnswer"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-emerald" id="revealAnsBtn" onclick="revealAnswer()">👁 Reveal Answer</button>
+        <button class="btn btn-dark" onclick="PartyUI.closeModal('qModal')">No Points / Close</button>
+      </div>
+      <div style="font-size:0.85rem;color:#D6D3D1;font-weight:700;">Award Points To:</div>
+      <div class="award-row" id="awardRow"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="howToModal" onclick="if(event.target===this)PartyUI.closeModal('howToModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🏆 How to Play Big Board Trivia</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('howToModal')">✕ Close</button>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div><strong>Pick a Tile:</strong> Teams take turns choosing a category and point value ($100 to $500).</div></div>
+        <div class="step-item"><div class="step-num">2</div><div><strong>Answer &amp; Reveal:</strong> Read the question aloud, let the team lock in an answer, then tap <em>Reveal Answer</em>.</div></div>
+        <div class="step-item"><div class="step-num">3</div><div><strong>Award &amp; Final Bonus:</strong> Tap the winning team's button to add points automatically. Finish with the $1,000 Final Bonus!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const td = window.GAME_DATA.TRIVIA_DATA;
+    let teamCount = 3;
+    const teams = [
+      { name: 'Team 1', score: 0, cls: 't1' },
+      { name: 'Team 2', score: 0, cls: 't2' },
+      { name: 'Team 3', score: 0, cls: 't3' },
+      { name: 'Team 4', score: 0, cls: 't4' }
+    ];
+    const used = new Set();
+    let activeQ = null;
+
+    PartyUI.bindMuteButton('muteBtn');
+
+    function renderScores() {
+      const bar = document.getElementById('scoreBar');
+      bar.innerHTML = '';
+      for (let i = 0; i < teamCount; i++) {
+        const t = teams[i];
+        const pill = document.createElement('div');
+        pill.className = 'team-pill ' + t.cls;
+        pill.innerHTML =
+          '<input class="team-name-input" value="' + t.name + '" oninput="teams[' + i + '].name=this.value" />' +
+          '<span class="team-score">$' + t.score + '</span>' +
+          '<button class="score-mini-btn" onclick="adjustScore(' + i + ',-100)">-</button>' +
+          '<button class="score-mini-btn" onclick="adjustScore(' + i + ',100)">+</button>';
+        bar.appendChild(pill);
+      }
+    }
+
+    function adjustScore(i, delta) {
+      teams[i].score = Math.max(0, teams[i].score + delta);
+      renderScores();
+    }
+
+    function changeTeamCount(delta) {
+      teamCount = Math.min(4, Math.max(2, teamCount + delta));
+      renderScores();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+      td.categories.forEach(cat => {
+        const h = document.createElement('div');
+        h.className = 'cat-head';
+        h.textContent = cat.name;
+        grid.appendChild(h);
+      });
+      for (let row = 0; row < 5; row++) {
+        td.categories.forEach((cat, ci) => {
+          const q = cat.questions[row];
+          const key = ci + '-' + row;
+          const btn = document.createElement('button');
+          btn.className = 'tile-btn' + (used.has(key) ? ' used' : '');
+          btn.setAttribute('data-tile', key);
+          btn.textContent = '$' + q.pts;
+          btn.onclick = () => openQuestion(ci, row, key);
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function openQuestion(ci, row, key) {
+      const cat = td.categories[ci];
+      const q = cat.questions[row];
+      activeQ = { key, pts: q.pts, cat: cat.name, q: q.q, a: q.a };
+      showQModal();
+    }
+
+    function openFinalBonus() {
+      const fb = td.finalBonus;
+      activeQ = { key: 'final', pts: fb.pts, cat: 'FINAL BONUS: ' + fb.category, q: fb.q, a: fb.a };
+      showQModal();
+    }
+
+    function showQModal() {
+      PartySFX.click();
+      document.getElementById('qModalTitle').textContent = '$' + activeQ.pts + ' Question';
+      document.getElementById('qCatTag').textContent = activeQ.cat;
+      document.getElementById('qPrompt').textContent = activeQ.q;
+      const ansEl = document.getElementById('qAnswer');
+      ansEl.textContent = 'Answer: ' + activeQ.a;
+      ansEl.classList.remove('show');
+      const row = document.getElementById('awardRow');
+      row.innerHTML = '';
+      for (let i = 0; i < teamCount; i++) {
+        const b = document.createElement('button');
+        b.className = 'btn ' + (i === 0 ? 'btn-gold' : i === 1 ? 'btn-crimson' : i === 2 ? 'btn-emerald' : 'btn-plum');
+        b.textContent = '+$' + activeQ.pts + ' ' + teams[i].name;
+        b.onclick = () => {
+          teams[i].score += activeQ.pts;
+          if (activeQ.key !== 'final') used.add(activeQ.key);
+          PartySFX.fanfare();
+          renderScores();
+          renderBoard();
+          PartyUI.closeModal('qModal');
+        };
+        row.appendChild(b);
+      }
+      PartyUI.openModal('qModal');
+    }
+
+    function revealAnswer() {
+      document.getElementById('qAnswer').classList.add('show');
+      if (activeQ && activeQ.key !== 'final') {
+        used.add(activeQ.key);
+        renderBoard();
+      }
+      PartySFX.ding();
+    }
+
+    function resetBoard() {
+      used.clear();
+      teams.forEach(t => t.score = 0);
+      renderScores();
+      renderBoard();
+    }
+
+    renderScores();
+    renderBoard();
+  </script>
+</body>
+</html>

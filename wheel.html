@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spin the Party Wheel | 6-Game TV Party Bundle</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 460px) 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .wheel-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .pointer {
+      width: 0; height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 32px solid #FBBF24;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7));
+      margin-bottom: -12px;
+      z-index: 10;
+    }
+    #wheelCanvas {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px #D97706, 0 14px 36px rgba(0,0,0,0.65);
+    }
+    .result-panel {
+      background: linear-gradient(160deg, #2E2825 0%, #1C1917 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .result-badge {
+      display: inline-block;
+      background: var(--crimson);
+      color: #FFFBF5;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .result-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+    .result-desc {
+      font-size: 1.05rem;
+      color: var(--ivory);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .challenge-box {
+      background: #1C1917;
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .challenge-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #FBBF24;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+    .challenge-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ivory);
+      line-height: 1.4;
+    }
+    .wedge-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .wedge-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: #1C1917;
+      color: var(--ivory);
+      font-weight: 700;
+    }
+    @media (max-width: 820px) {
+      .wheel-layout { grid-template-columns: 1fr; gap: 14px; }
+      #wheelCanvas { max-width: 310px; }
+      .result-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-home" href="index.html">⬅ Hub</a>
+      <span class="game-title">🎡 Spin the Party Wheel</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="openEditor()">✏️ Edit Wedges</button>
+      <button class="btn-icon" id="muteBtn">🔊 Sound</button>
+      <button class="btn-icon" onclick="PartyUI.openModal('howToModal')">❓</button>
+      <button class="btn-icon" onclick="PartyUI.toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+
+  <div class="scoreboard-bar" id="scoreBar"></div>
+
+  <main class="main-stage">
+    <div class="wheel-layout">
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="460" height="460"></canvas>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn btn-gold" id="spinBtn" onclick="spinWheel()" style="font-size:1.15rem;padding:13px 28px;">🎡 SPIN THE WHEEL!</button>
+        </div>
+      </div>
+
+      <div class="result-panel">
+        <div class="result-badge" id="resultBadge">Ready to Spin</div>
+        <div class="result-title" id="resultTitle">Tap Spin to Start!</div>
+        <div class="result-desc" id="resultDesc">12 vibrant wedges with bonus points, steals, jackpots, and hilarious evergreen mini-party challenges.</div>
+
+        <div class="challenge-box">
+          <div class="challenge-label">🎯 Party Challenge Card (<span id="chalCount">1 / 25</span>)</div>
+          <div class="challenge-text" id="challengeText">Click "New Challenge Card" or land on a Challenge / Wildcard wedge!</div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-emerald" id="newChalBtn" onclick="nextChallenge()">🎲 New Challenge Card</button>
+          <button class="btn btn-plum" onclick="awardActiveTeam(200)">+200 Active Team</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="editorModal" onclick="if(event.target===this)PartyUI.closeModal('editorModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>✏️ Customize Wheel Wedges</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('editorModal')">✕ Close</button>
+      </div>
+      <div id="editorList"></div>
+      <button class="btn btn-gold" onclick="saveEditor()" style="margin-top:10px;width:100%;">Save Custom Wedges</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="howToModal" onclick="if(event.target===this)PartyUI.closeModal('howToModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🎡 How to Play Spin the Party Wheel</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('howToModal')">✕ Close</button>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div><strong>Spin:</strong> Teams take turns pressing <em>SPIN THE WHEEL!</em> to land on bonus points, steals, wildcards, or challenges.</div></div>
+        <div class="step-item"><div class="step-num">2</div><div><strong>Complete Challenges:</strong> Whenever a team lands on Challenge or Wildcard, a fresh Party Challenge card appears automatically.</div></div>
+        <div class="step-item"><div class="step-num">3</div><div><strong>Customize Anytime:</strong> Tap <em>Edit Wedges</em> to add inside jokes, custom prizes, or birthday twists!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script>
+    let wedges = window.GAME_DATA.WHEEL_WEDGES.map(w => ({ ...w }));
+    const challenges = window.GAME_DATA.WHEEL_CHALLENGES;
+    let chalIdx = 0;
+    let angle = 0;
+    let spinning = false;
+    let activeTeam = 0;
+    const teams = [
+      { name: 'Team 1', score: 0, cls: 't1' },
+      { name: 'Team 2', score: 0, cls: 't2' },
+      { name: 'Team 3', score: 0, cls: 't3' }
+    ];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    PartyUI.bindMuteButton('muteBtn');
+
+    function renderScores() {
+      const bar = document.getElementById('scoreBar');
+      bar.innerHTML = '';
+      teams.forEach((t, i) => {
+        const pill = document.createElement('div');
+        pill.className = 'team-pill ' + t.cls;
+        if (i === activeTeam) pill.style.boxShadow = '0 0 0 2px #FBBF24';
+        pill.innerHTML =
+          '<input class="team-name-input" value="' + t.name + '" oninput="teams[' + i + '].name=this.value" onclick="activeTeam=' + i + ';renderScores()" />' +
+          '<span class="team-score">' + t.score + '</span>' +
+          '<button class="score-mini-btn" onclick="teams[' + i + '].score=Math.max(0,teams[' + i + '].score-50);renderScores()">-</button>' +
+          '<button class="score-mini-btn" onclick="teams[' + i + '].score+=50;renderScores()">+</button>';
+        bar.appendChild(pill);
+      });
+    }
+
+    function drawWheel() {
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 8;
+      const n = wedges.length;
+      const arc = (Math.PI * 2) / n;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < n; i++) {
+        const start = angle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wedges[i].color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#1C1917';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = wedges[i].text;
+        ctx.font = 'bold 16px Segoe UI, Arial, sans-serif';
+        ctx.fillText(wedges[i].label, r - 18, 6);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = '#1C1917';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#FBBF24';
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = 'bold 13px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SPIN', cx, cy + 5);
+    }
+
+    function spinWheel() {
+      if (spinning) return;
+      spinning = true;
+      const spinTime = 2600;
+      const startAngle = angle;
+      const extra = (Math.PI * 2) * (5 + Math.random() * 3);
+      const t0 = performance.now();
+      let lastTickSlice = -1;
+
+      function frame(now) {
+        const elapsed = now - t0;
+        const p = Math.min(1, elapsed / spinTime);
+        const ease = 1 - Math.pow(1 - p, 3);
+        angle = startAngle + extra * ease;
+        drawWheel();
+
+        const n = wedges.length;
+        const arc = (Math.PI * 2) / n;
+        const norm = (((-Math.PI / 2 - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const slice = Math.floor(norm / arc) % n;
+        if (slice !== lastTickSlice) {
+          lastTickSlice = slice;
+          PartySFX.tick();
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          spinning = false;
+          onLand(wedges[slice]);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function onLand(w) {
+      PartySFX.fanfare();
+      document.getElementById('resultBadge').textContent = teams[activeTeam].name + ' Landed On:';
+      document.getElementById('resultTitle').textContent = w.label;
+      document.getElementById('resultDesc').textContent = w.desc;
+      if (w.type === 'points' && w.value > 0) {
+        teams[activeTeam].score += w.value;
+        renderScores();
+      } else if (w.type === 'challenge') {
+        nextChallenge();
+      }
+    }
+
+    function nextChallenge() {
+      document.getElementById('challengeText').textContent = challenges[chalIdx];
+      document.getElementById('chalCount').textContent = (chalIdx + 1) + ' / ' + challenges.length;
+      chalIdx = (chalIdx + 1) % challenges.length;
+      PartySFX.click();
+    }
+
+    function awardActiveTeam(pts) {
+      teams[activeTeam].score += pts;
+      PartySFX.ding();
+      activeTeam = (activeTeam + 1) % teams.length;
+      renderScores();
+    }
+
+    function openEditor() {
+      const list = document.getElementById('editorList');
+      list.innerHTML = wedges.map((w, i) =>
+        '<div class="wedge-input-row"><span style="width:26px;font-weight:900;color:#FDE68A;">' + (i + 1) + '.</span>' +
+        '<input class="wedge-input" id="wi_' + i + '" value="' + w.label.replace(/"/g, '&quot;') + '" /></div>'
+      ).join('');
+      PartyUI.openModal('editorModal');
+    }
+
+    function saveEditor() {
+      wedges.forEach((w, i) => {
+        const val = document.getElementById('wi_' + i).value.trim();
+        if (val) w.label = val;
+      });
+      drawWheel();
+      PartyUI.closeModal('editorModal');
+    }
+
+    renderScores();
+    drawWheel();
+    nextChallenge();
+  </script>
+</body>
+</html>

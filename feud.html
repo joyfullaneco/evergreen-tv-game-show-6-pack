@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friendly Survey Feud | 6-Game TV Party Bundle</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .feud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .round-pill {
+      background: linear-gradient(90deg, #B91C1C, #DC2626);
+      color: #FFFBF5;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+    .round-pot {
+      background: #1C1917;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 5px 16px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--gold-light);
+    }
+    .question-banner {
+      background: linear-gradient(135deg, #2E1B16 0%, #1C1917 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: clamp(1.1rem, 2.3vw, 1.65rem);
+      font-weight: 900;
+      color: var(--ivory);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+    .answers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .answer-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #3A322E 0%, #241F1D 100%);
+      border: 2.5px solid var(--gold-deep);
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 68px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      text-align: left;
+      width: 100%;
+      color: var(--ivory);
+    }
+    .answer-slot:hover { transform: translateY(-2px); border-color: #FBBF24; }
+    .answer-slot.revealed {
+      background: linear-gradient(90deg, #065F46 0%, #047857 100%);
+      border-color: #FBBF24;
+    }
+    .slot-hidden-num {
+      margin: 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FBBF24, #D97706);
+      color: #1C1917;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    }
+    .slot-text {
+      font-size: clamp(0.98rem, 1.8vw, 1.28rem);
+      font-weight: 800;
+      color: #FFFBF5;
+      padding-right: 10px;
+    }
+    .slot-pts {
+      background: #1C1917;
+      border: 2px solid #FBBF24;
+      color: #FDE68A;
+      font-weight: 900;
+      font-size: 1.2rem;
+      min-width: 52px;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(41, 37, 36, 0.9);
+      border: 1.5px solid rgba(245, 158, 11, 0.3);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .strikes-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .strike-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid rgba(220, 38, 38, 0.5);
+      background: #1C1917;
+      color: rgba(220, 38, 38, 0.35);
+      font-size: 1.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .strike-dot.active {
+      background: #DC2626;
+      border-color: #FCA5A5;
+      color: #FFFBF5;
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.7);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .strike-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .strike-overlay.show { opacity: 1; }
+    .big-x {
+      font-size: clamp(8rem, 22vw, 15rem);
+      font-weight: 900;
+      color: #DC2626;
+      text-shadow: 0 0 40px rgba(220, 38, 38, 0.9), 0 8px 0 #7F1D1D;
+      line-height: 1;
+    }
+    @media (max-width: 680px) {
+      .answers-grid { grid-template-columns: 1fr; gap: 8px; }
+      .answer-slot { min-height: 54px; padding: 10px 12px; }
+      .question-banner { padding: 10px 12px; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-home" href="index.html">⬅ Hub</a>
+      <span class="game-title">📣 Friendly Survey Feud</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" id="hostKeyBtn" onclick="openHostKey()">🔑 Host Key</button>
+      <button class="btn-icon" id="muteBtn">🔊 Sound</button>
+      <button class="btn-icon" onclick="PartyUI.openModal('howToModal')">❓</button>
+      <button class="btn-icon" onclick="PartyUI.toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+
+  <div class="scoreboard-bar">
+    <div class="team-pill t1">
+      <input class="team-name-input" id="t1Name" value="Team Gold" aria-label="Team 1 Name" />
+      <span class="team-score" id="t1Score">0</span>
+      <button class="score-mini-btn" onclick="addScore(1, -10)">-</button>
+      <button class="score-mini-btn" onclick="addScore(1, 10)">+</button>
+    </div>
+    <div class="team-pill t2">
+      <input class="team-name-input" id="t2Name" value="Team Red" aria-label="Team 2 Name" />
+      <span class="team-score" id="t2Score">0</span>
+      <button class="score-mini-btn" onclick="addScore(2, -10)">-</button>
+      <button class="score-mini-btn" onclick="addScore(2, 10)">+</button>
+    </div>
+  </div>
+
+  <main class="main-stage">
+    <div class="feud-top-row">
+      <span class="round-pill" id="roundLabel">Round 1 of 25</span>
+      <span class="round-pot">Round Pot: <span id="roundPot">0</span> pts</span>
+      <div class="btn-group">
+        <button class="btn btn-dark" onclick="prevRound()">◀ Prev</button>
+        <button class="btn btn-dark" onclick="nextRound()">Next ▶</button>
+      </div>
+    </div>
+
+    <div class="question-banner" id="questionText">Loading round...</div>
+    <div class="answers-grid" id="answersGrid"></div>
+
+    <div class="controls-bar">
+      <div class="strikes-box">
+        <button class="btn btn-crimson" id="strikeBtn" onclick="addStrike()">✖ Strike (X)</button>
+        <div class="strike-dot" id="sx1">X</div>
+        <div class="strike-dot" id="sx2">X</div>
+        <div class="strike-dot" id="sx3">X</div>
+        <button class="btn-icon" onclick="resetStrikes()">Reset X</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-gold" id="awardT1Btn" onclick="awardPot(1)">Award Team 1</button>
+        <button class="btn btn-plum" id="awardT2Btn" onclick="awardPot(2)">Award Team 2</button>
+        <button class="btn btn-emerald" id="revealAllBtn" onclick="revealAll()">Reveal All</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="strike-overlay" id="strikeOverlay"><div class="big-x" id="bigXText">✖</div></div>
+
+  <div class="modal-backdrop" id="hostModal" onclick="if(event.target===this)PartyUI.closeModal('hostModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🔑 Host Answer Key — Round <span id="hostRoundNum">1</span></h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('hostModal')">✕ Close</button>
+      </div>
+      <p style="margin-bottom:10px;color:#FDE68A;font-weight:700;" id="hostQuestion"></p>
+      <div id="hostAnswerList" class="steps-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="howToModal" onclick="if(event.target===this)PartyUI.closeModal('howToModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📣 How to Play Friendly Survey Feud</h2>
+        <button class="modal-close" onclick="PartyUI.closeModal('howToModal')">✕ Close</button>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div><strong>Face-Off:</strong> Read the survey question out loud. Two players buzz in — highest answer on the board wins control for their team!</div></div>
+        <div class="step-item"><div class="step-num">2</div><div><strong>Reveal or Strike:</strong> Tap any numbered tile to reveal a correct answer. Wrong guess? Hit <em>Strike (X)</em> for a big red X and buzzer!</div></div>
+        <div class="step-item"><div class="step-num">3</div><div><strong>Steal &amp; Score:</strong> After 3 strikes, the other team gets one guess to steal the whole Round Pot. Tap <em>Award Team 1</em> or <em>Award Team 2</em>!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const rounds = window.GAME_DATA.FEUD_ROUNDS;
+    let idx = 0;
+    let revealed = [];
+    let strikes = 0;
+    let pot = 0;
+    const scores = { 1: 0, 2: 0 };
+
+    PartyUI.bindMuteButton('muteBtn');
+
+    function renderRound() {
+      const r = rounds[idx];
+      revealed = r.answers.map(() => false);
+      strikes = 0;
+      pot = 0;
+      document.getElementById('roundLabel').textContent = 'Round ' + (idx + 1) + ' of ' + rounds.length;
+      document.getElementById('questionText').textContent = r.q;
+      document.getElementById('roundPot').textContent = pot;
+      updateStrikeDots();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const r = rounds[idx];
+      const grid = document.getElementById('answersGrid');
+      grid.innerHTML = '';
+      r.answers.forEach((ans, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-slot' + (revealed[i] ? ' revealed' : '');
+        btn.setAttribute('data-slot', i);
+        if (revealed[i]) {
+          btn.innerHTML = '<span class="slot-text">' + (i + 1) + '. ' + ans.text + '</span><span class="slot-pts">' + ans.pts + '</span>';
+        } else {
+          btn.innerHTML = '<div class="slot-hidden-num">' + (i + 1) + '</div>';
+        }
+        btn.onclick = () => toggleAnswer(i);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleAnswer(i) {
+      if (revealed[i]) return;
+      revealed[i] = true;
+      pot += rounds[idx].answers[i].pts;
+      document.getElementById('roundPot').textContent = pot;
+      PartySFX.ding();
+      renderBoard();
+    }
+
+    function revealAll() {
+      const r = rounds[idx];
+      r.answers.forEach((a, i) => {
+        if (!revealed[i]) {
+          revealed[i] = true;
+        }
+      });
+      PartySFX.click();
+      renderBoard();
+    }
+
+    function addStrike() {
+      if (strikes < 3) strikes++;
+      updateStrikeDots();
+      PartySFX.buzz();
+      const ov = document.getElementById('strikeOverlay');
+      document.getElementById('bigXText').textContent = '✖'.repeat(strikes);
+      ov.classList.add('show');
+      setTimeout(() => ov.classList.remove('show'), 750);
+    }
+
+    function resetStrikes() {
+      strikes = 0;
+      updateStrikeDots();
+    }
+
+    function updateStrikeDots() {
+      for (let s = 1; s <= 3; s++) {
+        document.getElementById('sx' + s).classList.toggle('active', s <= strikes);
+      }
+    }
+
+    function addScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      document.getElementById('t' + team + 'Score').textContent = scores[team];
+    }
+
+    function awardPot(team) {
+      if (pot > 0) {
+        addScore(team, pot);
+        pot = 0;
+        document.getElementById('roundPot').textContent = 0;
+        PartySFX.fanfare();
+      }
+    }
+
+    function prevRound() { idx = (idx - 1 + rounds.length) % rounds.length; renderRound(); }
+    function nextRound() { idx = (idx + 1) % rounds.length; renderRound(); }
+
+    function openHostKey() {
+      const r = rounds[idx];
+      document.getElementById('hostRoundNum').textContent = idx + 1;
+      document.getElementById('hostQuestion').textContent = r.q;
+      const list = document.getElementById('hostAnswerList');
+      list.innerHTML = r.answers.map((a, i) =>
+        '<div class="step-item"><div class="step-num">' + (i + 1) + '</div><div style="flex:1;font-weight:800;">' + a.text + '</div><div style="color:#FDE68A;font-weight:900;">' + a.pts + ' pts</div></div>'
+      ).join('');
+      PartyUI.openModal('hostModal');
+    }
+
+    renderRound();
+  </script>
+</body>
+</html>
